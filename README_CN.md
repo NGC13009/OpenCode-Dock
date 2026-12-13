@@ -120,6 +120,15 @@ code --install-extension ./release/<*.vsix>
 - `preCommand` 由默认 shell 逐条执行，属于真实 shell 命令（PowerShell、bash 等）；建议先 `cd` 到目标目录或使用绝对路径。一般来说，你在 VS Code 里配置的是什么默认终端，就会使用哪个终端。因此请务必确保默认终端内本身有可运行的 OpenCode TUI（即，在此终端内存在已安装的 OpenCode，并且它是可通过全局环境变量启动的程序）。
 - `opencodeDock.terminalName` 只在新建终端时读取，改名后已打开的旧终端不会追溯重命名。
 - 图标使用 VS Code 内置 codicon `$(rocket)`（看起来是小火箭 🚀，状态栏按钮与终端标签页都能看见），需要 VS Code 1.96+。
+- 关闭仍在运行 OpenCode 的终端时，VS Code 会弹出「是否要终止正在运行的进程？」确认框。这是 VS Code 自身的行为：编辑器区域的终端只要有子进程，关闭前就会确认，由 `terminal.integrated.confirmOnKill`（默认 `editor`）控制，扩展 API 无法对单个终端关掉它。如需不再提示，把下面一行加入工作区 `.vscode/settings.json`（只影响该工作区）或用户设置：
+
+  ```json
+  {
+    "terminal.integrated.confirmOnKill": "never"
+  }
+  ```
+
+  该设置对作用域内所有编辑器终端生效，不只是 OpenCode；如果仍想保留底部面板终端的确认，可改为 `"panel"`。另外，先在终端内退出 OpenCode（不再有子进程）再关闭标签页，也不会弹出确认框。
 
 > 我其实最开始想把启动按钮设置为 VS Code 自己 Copilot 的那个按钮，也就是窗口标题栏中搜索框右侧的那个按钮。但是 VS Code 的扩展无法在窗口标题栏添加自定义按钮，这是因为 VS Code 官方扩展 API 不支持（Copilot 的标题栏按钮是 VS Code 核心硬编码），也没有“点击活动栏图标即执行命令”的扩展点；因此只能退而求其次，采用官方支持的状态栏右侧位置。
 >

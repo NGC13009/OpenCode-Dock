@@ -120,6 +120,15 @@ Everything this extension displays follows the VS Code display language. There i
 - `preCommand` is executed line by line by the default shell, so these are real shell commands (PowerShell, bash, etc.); it is recommended to `cd` to the target directory first or use absolute paths. Generally speaking, whichever default terminal you configured in VS Code is the one that gets used. So make sure that terminal itself can run an OpenCode TUI (that is, OpenCode is installed in that terminal and is a program that can be launched as a global environment variable).
 - `opencodeDock.terminalName` is only read when a terminal is created; terminals already open are not retroactively renamed after you change it.
 - The icon uses the VS Code built-in codicon `$(rocket)` (it looks like a little rocket 🚀, visible on both the status bar button and the terminal tab). This requires VS Code 1.96+.
+- Closing a terminal that is still running OpenCode prompts VS Code's "Do you want to terminate running processes?" dialog. This is VS Code's own behavior: editor-area terminals with child processes are confirmed on close, controlled by `terminal.integrated.confirmOnKill` (default `editor`), and the extension API cannot opt a single terminal out of it. To stop the prompt, add the following to your workspace `.vscode/settings.json` (applies to that workspace only) or to your user settings:
+
+  ```json
+  {
+    "terminal.integrated.confirmOnKill": "never"
+  }
+  ```
+
+  The setting applies to every editor-area terminal in scope, not just OpenCode; use `"panel"` instead if you still want the confirmation for terminals in the bottom panel. Alternatively, exit OpenCode inside the terminal first (no child process left) and then close the tab.
 
 > I originally wanted to put the launch button where VS Code's own Copilot button lives — the one in the window title bar, to the right of the search box. But VS Code extensions cannot add custom buttons to the window title bar, because the official VS Code extension API does not support it (the Copilot title bar button is hardcoded into VS Code core), and there is no extension point for "run a command when the activity bar icon is clicked". So the next best thing was to use the officially supported position on the right side of the status bar.
 >
